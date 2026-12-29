@@ -100,7 +100,18 @@ const DeckBuilder: React.FC = () => {
 
   const handleCardClick = (card: Card) => {
     if (!selectedDeck) {
-      handleCreateDeck();
+      // Start a new deck that already contains the clicked card
+      const isLeader = card.type.toLowerCase() === 'leader';
+      const newDeck: Deck = {
+        id: crypto.randomUUID(),
+        name: 'New Deck',
+        leader: isLeader ? card : (null as any),
+        cards: isLeader ? [] : [card],
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      dispatch(setSelectedDeck(newDeck));
+      dispatch(saveDeck(newDeck));
       return;
     }
 

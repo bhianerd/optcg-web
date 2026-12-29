@@ -93,50 +93,23 @@ const initialState: DeckBuilderState = {
 
 // Helper function to filter cards based on current filters and search term
 const applyFilters = (cards: Card[], state: DeckBuilderState): Card[] => {
-  console.log('Applying filters:', { 
-    filters: state.filters, 
-    searchTerm: state.searchTerm,
-    totalCards: cards.length 
-  });
-
-  // Temporary logging to debug card data
-  console.log('First 5 cards:', cards.slice(0, 5).map(card => ({
-    name: card.name,
-    color: card.color,
-    type: card.type
-  })));
-  
   return cards.filter(card => {
     // Search term filter
     if (state.searchTerm) {
       const searchTerms = state.searchTerm.toLowerCase().split(' ').filter(Boolean);
       const cardText = `${card.name} ${card.effect} ${card.type} ${card.color}`.toLowerCase();
-      console.log('Card text:', cardText);
       const matchesSearch = searchTerms.some(term => cardText.includes(term));
       if (!matchesSearch) {
-        console.log('Card filtered by search:', card.name);
         return false;
       }
     }
 
     // Color filter
     if (state.filters.colors.length > 0) {
+      if (card.color === undefined) return false;
       const cardColor = card.color.toLowerCase();
       const selectedColors = state.filters.colors.map(c => c.toLowerCase());
-      
-      console.log('Color check:', {
-        cardName: card.name,
-        cardColor,
-        selectedColors,
-        matches: selectedColors.includes(cardColor)
-      });
-      
       if (!selectedColors.includes(cardColor)) {
-        console.log('Card filtered by color:', { 
-          name: card.name, 
-          cardColor, 
-          selectedColors 
-        });
         return false;
       }
     }
@@ -148,25 +121,24 @@ const applyFilters = (cards: Card[], state: DeckBuilderState): Card[] => {
         type.toLowerCase() === cardType
       );
       if (!matchesType) {
-        console.log('Card filtered by type:', card.name, 'Type:', card.type);
         return false;
       }
     }
 
     // Cost filter
-    if (state.filters.costs.length > 0 && !state.filters.costs.includes(card.cost)) {
-      console.log('Card filtered by cost:', card.name, 'Cost:', card.cost);
+    if (
+      state.filters.costs.length > 0 &&
+      (card.cost === undefined || !state.filters.costs.includes(card.cost))
+    ) {
       return false;
     }
 
     // Power range filter
     if (typeof card.power === 'number') {
       if (state.filters.minPower !== undefined && card.power < state.filters.minPower) {
-        console.log('Card filtered by min power:', card.name, 'Power:', card.power);
         return false;
       }
       if (state.filters.maxPower !== undefined && card.power > state.filters.maxPower) {
-        console.log('Card filtered by max power:', card.name, 'Power:', card.power);
         return false;
       }
     }
@@ -181,7 +153,7 @@ export const deckBuilderSlice = createSlice({
   reducers: {
     setAllCards: (state, action: PayloadAction<Card[]>) => {
       state.allCards = action.payload;
-      state.filteredCards = action.payload;
+      state.filteredCards = applyFilters(state.allCards, state);
     },
     setSearchTerm: (state, action: PayloadAction<string>) => {
       state.searchTerm = action.payload;
@@ -218,9 +190,10 @@ export const deckBuilderSlice = createSlice({
       state.filteredCards = applyFilters(state.allCards, state);
     },
     setPowerRange: (state, action: PayloadAction<{ min?: number; max?: number }>) => {
-      const { min, max } = action.payload;
-      if (min !== undefined) state.filters.minPower = min;
-      if (max !== undefined) state.filters.maxPower = max;
+      // A key that is present (even as undefined) sets or clears that bound;
+      // an omitted key leaves the existing bound alone.
+      if ('min' in action.payload) state.filters.minPower = action.payload.min;
+      if ('max' in action.payload) state.filters.maxPower = action.payload.max;
       state.filteredCards = applyFilters(state.allCards, state);
     },
     resetFilters: (state) => {
