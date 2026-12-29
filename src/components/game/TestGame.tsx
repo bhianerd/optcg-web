@@ -18,43 +18,63 @@ const TestGame: React.FC = () => {
 
   useEffect(() => {
     // Load deck from localStorage
-    const savedDecks = localStorage.getItem('optcg_saved_decks');
-    if (savedDecks) {
-      const decks = JSON.parse(savedDecks);
-      if (decks && decks.length > 0) {
-        const selectedDeck = decks[0];
-        console.log('Loaded deck:', selectedDeck);
-
-        // Initialize game state
-        const shuffledDeck = [...selectedDeck.cards].sort(() => Math.random() - 0.5);
-        
-        // Add instanceId to cards
-        const addInstanceId = (card: Card) => ({
-          ...card,
-          instanceId: `${card.id}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-        });
-
-        // Set up initial hand (5 cards)
-        setHand(shuffledDeck.slice(0, 5).map(addInstanceId));
-        
-        // Set up life cards (5 cards)
-        setLife(shuffledDeck.slice(5, 10).map(addInstanceId));
-        setPlayer2Life(Array(5).fill(null)); // Initialize opponent's life cards
-        
-        // Set leader
-        setLeader(addInstanceId(selectedDeck.leader));
-        
-        // Set remaining deck
-        setDeck(shuffledDeck.slice(10).map(addInstanceId));
-        
-        // Initialize empty don deck with 10 cards
-        setDonDeck(Array(10).fill(null));
-      }
+    let decks: unknown;
+    try {
+      const savedDecks = localStorage.getItem('optcg_saved_decks');
+      decks = savedDecks ? JSON.parse(savedDecks) : [];
+    } catch (error) {
+      console.error('Error reading saved decks:', error);
+      return;
     }
+    if (!Array.isArray(decks)) return;
+
+    // Only start a game with a deck that has a leader
+    const selectedDeck = decks.find(
+      (d): d is { leader: Card; cards: Card[] } =>
+        typeof d === 'object' && d !== null &&
+        typeof d.leader === 'object' && d.leader !== null &&
+        Array.isArray(d.cards)
+    );
+    if (!selectedDeck) return;
+    console.log('Loaded deck:', selectedDeck);
+
+    // Initialize game state
+    const shuffledDeck = [...selectedDeck.cards].sort(() => Math.random() - 0.5);
+    
+    // Add instanceId to cards
+    const addInstanceId = (card: Card) => ({
+      ...card,
+      instanceId: `${card.id}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+    });
+
+    // Life count comes from the leader's printed Life value (default 5)
+    const leaderLife = selectedDeck.leader.life;
+    const lifeCount = typeof leaderLife === 'number' && leaderLife > 0 ? leaderLife : 5;
+
+    // Set up initial hand (5 cards)
+    setHand(shuffledDeck.slice(0, 5).map(addInstanceId));
+    
+    // Set up life cards
+    setLife(shuffledDeck.slice(5, 5 + lifeCount).map(addInstanceId));
+    setPlayer2Life(Array(5).fill(null)); // Initialize opponent's life cards
+    
+    // Set leader
+    setLeader(addInstanceId(selectedDeck.leader));
+    
+    // Set remaining deck
+    setDeck(shuffledDeck.slice(5 + lifeCount).map(addInstanceId));
+    
+    // Initialize empty don deck with 10 cards
+    setDonDeck(Array(10).fill(null));
   }, []);
 
   const handleCardPlay = (card: Card, zone: string) => {
     console.log('Playing card to zone:', zone, card);
+    // The character field has 5 slots; leave hand and field unchanged when full
+    if (zone === 'field' && characterField.length >= 5) {
+      return;
+    }
+
     // Remove from hand
     setHand(prev => prev.filter(c => c.instanceId !== card.instanceId));
     
@@ -69,6 +89,7 @@ const TestGame: React.FC = () => {
     // Remove from hand or field
     setHand(prev => prev.filter(c => c.instanceId !== card.instanceId));
     setCharacterField(prev => prev.filter(c => c.instanceId !== card.instanceId));
+    setLeader(prev => (prev?.instanceId === card.instanceId ? undefined : prev));
     
     // Add to trash
     setTrash(prev => [...prev, card]);

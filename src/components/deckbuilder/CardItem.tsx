@@ -1,6 +1,6 @@
 import type React from 'react';
-import { useAppDispatch } from '../../app/hooks';
-import { addCardToDeck } from '../../redux/slices/deckBuilderSlice';
+import { useAppDispatch } from '../../redux/hooks';
+import { addCard } from '../../redux/slices/deckBuilderSlice';
 import type { Card } from '../../types/types';
 
 type CardItemProps = {
@@ -11,7 +11,7 @@ const CardItem: React.FC<CardItemProps> = ({ card, showAddButton = true }) => {
   const dispatch = useAppDispatch();
   
   const handleAddCard = () => {
-    dispatch(addCardToDeck(card.id));
+    dispatch(addCard(card));
   };
   
   const colorClassMap = {
@@ -43,7 +43,7 @@ const CardItem: React.FC<CardItemProps> = ({ card, showAddButton = true }) => {
             {card.power && <span>Power: {card.power}</span>}
           </div>
           <div className="flex justify-between mt-1">
-            <span>{card.set}</span>
+            <span>{card.set_id}</span>
             <span className="text-purple-600">{card.rarity}</span>
           </div>
           <div className="card-effect mt-1 text-gray-700 italic text-xs h-12 overflow-y-auto">

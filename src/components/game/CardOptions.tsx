@@ -43,11 +43,40 @@ const CardOptions: React.FC<CardOptionsProps> = ({
     }
   };
 
+  // Keyboard support: focusing the card opens the menu, and it stays open
+  // while focus is on the card or one of its menu buttons.
+  const handleFocus = () => {
+    setShowOptions(true);
+    onHover?.();
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      setShowOptions(false);
+      onMouseLeave?.();
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      setShowOptions(false);
+    } else if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+      e.preventDefault();
+      setShowOptions(true);
+    }
+  };
+
   return (
     <div 
-      className="relative"
+      className="relative focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 rounded-lg"
+      tabIndex={0}
+      role="group"
+      aria-label={`${card.name} options`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      onKeyDown={handleKeyDown}
     >
       <div 
         className={`
@@ -64,7 +93,10 @@ const CardOptions: React.FC<CardOptionsProps> = ({
 
       {/* Options menu */}
       {showOptions && (
-        <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 -translate-y-full bg-white rounded-lg shadow-lg p-2 z-50 w-32">
+        // Transparent pb-2 keeps the 8px visual gap but leaves no dead zone
+        // between the card and the menu, so the pointer can reach the buttons.
+        <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-full pb-2 z-50 w-32">
+        <div className="bg-white rounded-lg shadow-lg p-2">
           {onPlay && (
             <button
               onClick={(e) => {
@@ -110,6 +142,7 @@ const CardOptions: React.FC<CardOptionsProps> = ({
               Move to Trash
             </button>
           )}
+        </div>
         </div>
       )}
     </div>

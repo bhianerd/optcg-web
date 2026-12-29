@@ -1,9 +1,18 @@
 import { act, screen } from "@testing-library/react"
-import { App } from "./App"
+import App from "./App"
+import { Counter } from "./features/counter/Counter"
 import { renderWithProviders } from "./utils/test-utils"
 
-test("App should have correct initial render", () => {
+test("App should redirect to the main menu", () => {
   renderWithProviders(<App />)
+
+  expect(screen.getByText("One Piece TCG")).toBeInTheDocument()
+  expect(screen.getByText("Deck Editor")).toBeInTheDocument()
+  expect(screen.getByText("Play Game")).toBeInTheDocument()
+})
+
+test("Counter should have correct initial render", () => {
+  renderWithProviders(<Counter />)
 
   const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
 
@@ -11,16 +20,13 @@ test("App should have correct initial render", () => {
     "Set increment amount",
   )
 
-  // The app should be rendered correctly
-  expect(screen.getByText(/learn/i)).toBeInTheDocument()
-
   // Initial state: count should be 0, incrementValue should be 2
   expect(countLabel).toHaveTextContent("0")
   expect(incrementValueInput).toHaveValue(2)
 })
 
 test("Increment value and Decrement value should work as expected", async () => {
-  const { user } = renderWithProviders(<App />)
+  const { user } = renderWithProviders(<Counter />)
 
   const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
 
@@ -40,7 +46,7 @@ test("Increment value and Decrement value should work as expected", async () => 
 })
 
 test("Add Amount should work as expected", async () => {
-  const { user } = renderWithProviders(<App />)
+  const { user } = renderWithProviders(<Counter />)
 
   const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
 
@@ -70,7 +76,7 @@ test("Add Amount should work as expected", async () => {
 it("Add Async should work as expected", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
 
-  const { user } = renderWithProviders(<App />)
+  const { user } = renderWithProviders(<Counter />)
 
   const addAsyncButton = screen.getByText<HTMLButtonElement>("Add Async")
 
@@ -115,7 +121,7 @@ it("Add Async should work as expected", async () => {
 })
 
 test("Add If Odd should work as expected", async () => {
-  const { user } = renderWithProviders(<App />)
+  const { user } = renderWithProviders(<Counter />)
 
   const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
 

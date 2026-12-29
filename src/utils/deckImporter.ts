@@ -70,6 +70,7 @@ export async function importDeck(formula: string, allCards: Card[]): Promise<{
   
   const importedCards: Card[] = [];
   let leader: Card | undefined;
+  const copiesById = new Map<string, number>();
   
   for (const { id, quantity } of result.cards) {
     const card = allCards.find(c => c.id === id);
@@ -91,9 +92,27 @@ export async function importDeck(formula: string, allCards: Card[]): Promise<{
           error: `Cannot have more than 1 leader card: ${id}`
         };
       }
+      if (leader) {
+        return {
+          success: false,
+          cards: [],
+          error: `Cannot have more than 1 leader card: ${id}`
+        };
+      }
       leader = card;
       continue;
     }
+
+    // Enforce the 4-copy limit across all lines for the same card
+    const totalCopies = (copiesById.get(card.id) ?? 0) + quantity;
+    if (totalCopies > 4) {
+      return {
+        success: false,
+        cards: [],
+        error: `Cannot have more than 4 copies of a card: ${id}`
+      };
+    }
+    copiesById.set(card.id, totalCopies);
     
     // Add the card to the deck the specified number of times
     for (let i = 0; i < quantity; i++) {
@@ -101,6 +120,14 @@ export async function importDeck(formula: string, allCards: Card[]): Promise<{
     }
   }
   
+  if (importedCards.length > 50) {
+    return {
+      success: false,
+      cards: [],
+      error: `Deck has ${importedCards.length} cards; the limit is 50 (not counting the leader).`
+    };
+  }
+
   return {
     success: true,
     leader,

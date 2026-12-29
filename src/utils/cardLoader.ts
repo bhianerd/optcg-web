@@ -98,6 +98,8 @@ export async function loadCards(): Promise<Card[]> {
     return transformedCards;
   } catch (error) {
     console.error('Error loading cards:', error);
-    return [];
+    // Let the caller (CardDataProvider) report the failure instead of
+    // showing an empty catalog.
+    throw error;
   }
 } 

@@ -70,12 +70,16 @@ const GameBoard: React.FC<GameBoardProps> = ({
 
   // Load deck from localStorage on mount
   useEffect(() => {
-    const savedDecks = localStorage.getItem('optcg_saved_decks');
-    if (savedDecks) {
-      const decks = JSON.parse(savedDecks);
-      if (decks && decks.length > 0) {
-        console.log('Loaded deck:', decks[0]);
+    try {
+      const savedDecks = localStorage.getItem('optcg_saved_decks');
+      if (savedDecks) {
+        const decks = JSON.parse(savedDecks);
+        if (decks && decks.length > 0) {
+          console.log('Loaded deck:', decks[0]);
+        }
       }
+    } catch (error) {
+      console.error('Error reading saved decks:', error);
     }
   }, []);
 
@@ -86,6 +90,9 @@ const GameBoard: React.FC<GameBoardProps> = ({
   const handleCardPlay = (card: Card) => {
     onCardPlay(card, 'field');
   };
+
+  // Tap state is per card instance, so two copies of the same card tap separately
+  const tapKey = (card: Card) => card.instanceId ?? card.id;
 
   const handleTapCard = (cardId: string) => {
     const newTappedCards = new Set(tappedCards);
@@ -227,9 +234,9 @@ const GameBoard: React.FC<GameBoardProps> = ({
                   <CardOptions
                     card={characterField[index]}
                     isSelected={selectedCard?.id === characterField[index].id}
-                    isTapped={tappedCards.has(characterField[index].id)}
-                    onTap={() => handleTapCard(characterField[index].id)}
-                    onUntap={() => handleUntapCard(characterField[index].id)}
+                    isTapped={tappedCards.has(tapKey(characterField[index]))}
+                    onTap={() => handleTapCard(tapKey(characterField[index]))}
+                    onUntap={() => handleUntapCard(tapKey(characterField[index]))}
                     onTrash={() => onMoveToTrash(characterField[index])}
                     onHover={() => handleCardHover(characterField[index])}
                     onMouseLeave={() => handleCardHover(null)}
@@ -299,9 +306,9 @@ const GameBoard: React.FC<GameBoardProps> = ({
                 <CardOptions
                   card={leader}
                   isSelected={selectedCard?.id === leader.id}
-                  isTapped={tappedCards.has(leader.id)}
-                  onTap={() => handleTapCard(leader.id)}
-                  onUntap={() => handleUntapCard(leader.id)}
+                  isTapped={tappedCards.has(tapKey(leader))}
+                  onTap={() => handleTapCard(tapKey(leader))}
+                  onUntap={() => handleUntapCard(tapKey(leader))}
                   onTrash={() => onMoveToTrash(leader)}
                   onHover={() => handleCardHover(leader)}
                   onMouseLeave={() => handleCardHover(null)}

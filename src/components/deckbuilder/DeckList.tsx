@@ -1,6 +1,6 @@
 import type React from 'react';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { deleteDeck, loadDeck } from '../../redux/slices/deckBuilderSlice';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { deleteDeck, setSelectedDeck } from '../../redux/slices/deckBuilderSlice';
 import type { Deck } from '../../types/types';
 
 const DeckList: React.FC = () => {
@@ -9,7 +9,10 @@ const DeckList: React.FC = () => {
   const selectedDeck = useAppSelector((state) => state.deckBuilder.selectedDeck);
 
   const handleLoadDeck = (deckId: string) => {
-    dispatch(loadDeck(deckId));
+    const deck = savedDecks.find((d) => d.id === deckId);
+    if (deck) {
+      dispatch(setSelectedDeck(deck));
+    }
   };
 
   const handleDeleteDeck = (deckId: string) => {

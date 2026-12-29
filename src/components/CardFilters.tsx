@@ -14,7 +14,7 @@ import { CardColor, CardType } from '../types/types';
 export default function CardFilters() {
   const dispatch = useDispatch();
   const { searchTerm, filters, allCards } = useSelector((state: RootState) => state.deckBuilder);
-  const [localSearchTerm, setLocalSearchTerm] = useState('');
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
 
   const handleSearch = () => {
     console.log('Starting search with term:', localSearchTerm);
@@ -167,7 +167,7 @@ export default function CardFilters() {
           <input
             type="number"
             placeholder="Min"
-            value={filters.minPower || ''}
+            value={filters.minPower ?? ''}
             onChange={(e) =>
               dispatch(setPowerRange({ min: e.target.value ? parseInt(e.target.value) : undefined }))
             }
@@ -176,7 +176,7 @@ export default function CardFilters() {
           <input
             type="number"
             placeholder="Max"
-            value={filters.maxPower || ''}
+            value={filters.maxPower ?? ''}
             onChange={(e) =>
               dispatch(setPowerRange({ max: e.target.value ? parseInt(e.target.value) : undefined }))
             }

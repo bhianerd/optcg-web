@@ -42,6 +42,7 @@ const Card: React.FC<CardProps> = ({
         relative transition-transform duration-200 ease-in-out
         ${isSelected ? 'ring-4 ring-yellow-400' : ''}
         ${isHovered ? 'scale-110 z-10' : ''}
+        ${isFaceDown ? 'w-full h-full' : ''}
         ${className}
       `}
       onClick={onClick}
@@ -69,8 +70,8 @@ const Card: React.FC<CardProps> = ({
           <div className="text-sm font-bold">{card.name}</div>
           <div className="text-xs">
             {card.type} - {card.color}
-            {card.power && ` - Power: ${card.power}`}
-            {card.cost && ` - Cost: ${card.cost}`}
+            {card.power != null && ` - Power: ${card.power}`}
+            {card.cost != null && ` - Cost: ${card.cost}`}
           </div>
         </div>
       )}
